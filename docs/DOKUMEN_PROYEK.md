@@ -103,8 +103,8 @@ Backend (Jest + Supertest, DB in-memory): register/login, filter jadwal, booking
 ## 10. Tangkapan Layar yang Perlu Diambil
 
 - [ ] Beranda (form cari)
-- [ ] Hasil jadwal (kartu jadwal) dan keadaan kosong
-- [ ] Detail jadwal dengan form penumpang dan total live
+- [ ] Halaman Jadwal (informasi) dan halaman Pesan tiket (kartu keberangkatan, tarif, sisa kursi) serta keadaan kosong
+- [ ] Form pemesanan (/pesan/:id) dengan form penumpang dan total live
 - [ ] Halaman pembayaran dengan hitung mundur
 - [ ] Tiket saya dan detail tiket dengan QR
 - [ ] Login dan Register (termasuk pesan validasi)

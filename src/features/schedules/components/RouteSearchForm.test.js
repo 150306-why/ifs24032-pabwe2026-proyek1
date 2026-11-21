@@ -26,4 +26,31 @@ describe('RouteSearchForm', () => {
     await wrapper.find('form').trigger('submit');
     expect(wrapper.emitted('search')[0][0]).toEqual({ origin: 1, destination: 2, date: '2030-01-15' });
   });
+
+  it('tombol cari memakai warna aksi utama (biru), bukan merah', async () => {
+    const { wrapper } = await render();
+    const classes = wrapper.find('button[type="submit"]').classes();
+    expect(classes).toContain('bg-lake-800');
+    expect(classes.some((c) => c.startsWith('bg-ulos'))).toBe(false);
+  });
+
+  it('mode opsional: boleh mencari tanpa asal, tujuan, dan tanggal; tanggal tidak diisi otomatis', async () => {
+    const { wrapper } = await render({ optional: true });
+    expect(wrapper.find('#date').element.value).toBe('');
+    await wrapper.find('form').trigger('submit');
+    expect(wrapper.emitted('search')[0][0]).toEqual({});
+    expect(wrapper.text()).not.toContain('Pilih pelabuhan asal');
+  });
+
+  it('mode opsional: hanya filter yang terisi dikirim, dan asal tidak boleh sama dengan tujuan', async () => {
+    const { wrapper } = await render({ optional: true });
+    await wrapper.find('#origin').setValue('1');
+    await wrapper.find('form').trigger('submit');
+    expect(wrapper.emitted('search')[0][0]).toEqual({ origin: 1 });
+
+    await wrapper.find('#destination').setValue('1');
+    await wrapper.find('form').trigger('submit');
+    expect(wrapper.emitted('search')).toHaveLength(1);
+    expect(wrapper.text()).toContain('Tujuan harus berbeda dari asal');
+  });
 });

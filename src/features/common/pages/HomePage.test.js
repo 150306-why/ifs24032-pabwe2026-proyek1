@@ -64,24 +64,24 @@ describe('HomePage', () => {
     expect(wrapper.text()).toContain('Pilih tanggal');
   });
 
-  it('pencarian valid membawa asal, tujuan, dan tanggal ke halaman jadwal', async () => {
+  it('pencarian valid membawa asal, tujuan, dan tanggal ke halaman pemesanan', async () => {
     const { wrapper, router } = await render();
     await wrapper.find('#origin').setValue('1');
     await wrapper.find('#destination').setValue('2');
     await wrapper.find('#date').setValue('2030-01-15');
     await wrapper.find('form').trigger('submit');
     await flushPromises();
-    expect(router.currentRoute.value.name).toBe('schedules');
+    expect(router.currentRoute.value.name).toBe('book');
     expect(router.currentRoute.value.query).toEqual({ origin: '1', destination: '2', date: '2030-01-15' });
   });
 
-  it('menampilkan rute penyeberangan dan membuka jadwalnya saat dipilih', async () => {
+  it('menampilkan rute penyeberangan dan membuka pemesanannya saat dipilih', async () => {
     const { wrapper, router } = await render();
     expect(wrapper.text()).toContain('Rute penyeberangan');
     const card = wrapper.findAll('button').find((b) => b.text().includes('Ajibata') && b.text().includes('Tomok'));
     await card.trigger('click');
     await flushPromises();
-    expect(router.currentRoute.value.name).toBe('schedules');
+    expect(router.currentRoute.value.name).toBe('book');
     expect(router.currentRoute.value.query).toMatchObject({ origin: '1', destination: '2' });
   });
 

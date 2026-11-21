@@ -88,12 +88,12 @@ onMounted(async () => {
             </div>
           </fieldset>
 
-          <BaseButton variant="accent" size="lg" class="w-full" :loading="paying" @click="pay">Bayar sekarang (simulasi)</BaseButton>
+          <BaseButton variant="success" size="lg" class="w-full" :loading="paying" @click="pay">Bayar sekarang (simulasi)</BaseButton>
           <p v-if="payError" class="text-sm font-medium text-ulos-700" role="alert">{{ payError }}</p>
         </template>
         <p v-else-if="booking.status === 'cancelled'" class="rounded-2xl bg-slate-100 p-4" role="alert">
           Booking ini dibatalkan atau sudah kadaluarsa.
-          <RouterLink to="/jadwal" class="link">Cari jadwal lain</RouterLink>
+          <RouterLink to="/pesan" class="link">Pesan jadwal lain</RouterLink>
         </p>
       </div>
 

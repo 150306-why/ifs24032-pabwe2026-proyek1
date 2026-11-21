@@ -37,7 +37,7 @@ describe('SchedulesPage', () => {
   it('tanpa hasil menampilkan teks kosong', async () => {
     fetchSchedules.mockResolvedValue(result([], { page: 1, limit: 10, total: 0 }));
     const { wrapper } = await render();
-    expect(wrapper.text()).toContain('Belum ada jadwal untuk pencarian ini');
+    expect(wrapper.text()).toContain('Belum ada jadwal untuk pilihan ini');
   });
 
   it('gagal memuat menampilkan error dan tombol coba lagi memuat ulang', async () => {
@@ -107,6 +107,38 @@ describe('SchedulesPage', () => {
 
   it('judul bawaan bila pelabuhan belum diketahui', async () => {
     const { wrapper } = await render();
-    expect(wrapper.find('h1').text()).toBe('Jadwal tersedia');
+    expect(wrapper.find('h1').text()).toBe('Jadwal keberangkatan kapal');
+  });
+
+  it('halaman informasi: tanpa tarif, sisa kursi, dan tombol Pilih', async () => {
+    const { wrapper } = await render();
+    const text = wrapper.text().replace(/\s/g, '');
+    expect(text).not.toContain('Rp20.000');
+    expect(text).not.toContain('Sisa');
+    expect(findByText(wrapper, 'a', 'Pilih')).toBeUndefined();
+    expect(wrapper.find('a[href^="/jadwal/"]').exists()).toBe(false);
+  });
+
+  it('tanpa filter tetap memuat semua jadwal (filter bersifat opsional)', async () => {
+    const { wrapper } = await render('/jadwal');
+    expect(fetchSchedules).toHaveBeenCalledWith({ limit: 10 });
+    expect(wrapper.text()).toContain('Ajibata');
+  });
+
+  it('menyediakan tautan ke Pesan tiket yang membawa filter rute dan tanggal', async () => {
+    const { wrapper } = await render('/jadwal?origin=1&destination=2&date=2030-01-01&page=3');
+    const link = wrapper.find('a[href^="/pesan"]');
+    expect(link.exists()).toBe(true);
+    expect(link.attributes('href')).toBe('/pesan?origin=1&destination=2&date=2030-01-01');
+  });
+
+  it('tombol filter berlabel Tampilkan jadwal dan boleh dikirim kosong', async () => {
+    const { wrapper, router } = await render('/jadwal');
+    const submitButton = wrapper.find('form button[type="submit"]');
+    expect(submitButton.text()).toBe('Tampilkan jadwal');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe('schedules');
+    expect(wrapper.text()).not.toContain('Pilih pelabuhan asal');
   });
 });

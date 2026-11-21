@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   addMinutes, dateInputFromToday, formatDateInput, formatDateTime, formatDayShort, formatDuration, formatRupiah,
-  formatTime, todayInput, toLocalInput,
+  formatTime, toDateInput, todayInput, toLocalInput,
 } from './formatHelper';
 
 describe('format', () => {
@@ -53,6 +53,11 @@ describe('format tanggal untuk pencarian', () => {
 
   it('formatDayShort memakai zona WIB', () => {
     expect(formatDayShort('2030-01-01T20:00:00.000Z')).toContain('2 Jan');
+  });
+
+  it('toDateInput memakai tanggal WIB, bukan UTC', () => {
+    expect(toDateInput('2030-01-01T20:00:00.000Z')).toBe('2030-01-02');
+    expect(toDateInput('2030-01-01T01:00:00.000Z')).toBe('2030-01-01');
   });
 
   it('formatDateInput tidak bergeser zona waktu', () => {

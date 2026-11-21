@@ -33,11 +33,11 @@ onMounted(loader.run);
       :loading="loader.loading.value"
       :error="loader.error.value"
       :empty="list.length === 0"
-      empty-text="Belum ada pesanan. Cari jadwal untuk mulai memesan."
+      empty-text="Belum ada pesanan. Pesan tiket pertama Anda untuk mulai."
       @retry="loader.run"
     >
       <template #empty-action>
-        <RouterLink to="/jadwal" class="mt-4 inline-flex rounded-xl bg-ulos-600 px-5 py-2.5 font-semibold text-white hover:bg-ulos-700">Cari jadwal</RouterLink>
+        <RouterLink to="/pesan" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-lake-800 px-5 py-2.5 font-semibold text-white shadow-sm hover:bg-lake-900"><AppIcon name="ship" :size="18" /> Pesan tiket</RouterLink>
       </template>
 
       <fieldset class="m-0 mb-4 flex min-w-0 flex-wrap gap-2 border-0 p-0" aria-label="Filter status">

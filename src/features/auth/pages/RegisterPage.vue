@@ -50,7 +50,7 @@ async function submit() {
       <BaseInput id="password" v-model="form.password" type="password" label="Password (min. 8 karakter)" autocomplete="new-password" :error="errors.password" />
       <BaseInput id="confirm" v-model="form.confirm" type="password" label="Ulangi password" autocomplete="new-password" :error="errors.confirm" />
       <p v-if="message" class="rounded-xl bg-ulos-50 px-3.5 py-2.5 text-sm font-medium text-ulos-700" role="alert">{{ message }}</p>
-      <BaseButton type="submit" variant="accent" size="lg" class="w-full" :loading="loading">Buat akun</BaseButton>
+      <BaseButton type="submit" size="lg" class="w-full" :loading="loading">Buat akun</BaseButton>
     </form>
     <template #footer>
       <p>Sudah punya akun? <RouterLink to="/masuk" class="link">Masuk</RouterLink></p>

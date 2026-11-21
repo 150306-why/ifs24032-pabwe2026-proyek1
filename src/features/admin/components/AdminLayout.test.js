@@ -20,12 +20,12 @@ describe('AdminLayout', () => {
     expect(wrapper.text()).toContain('Isi halaman');
   });
 
-  it('Keluar menghapus sesi dan menuju login admin', async () => {
+  it('Keluar menghapus sesi dan menuju halaman masuk', async () => {
     const { wrapper, router, pinia } = await mountWithApp(AdminLayout, { auth: AUTH, route: '/admin' });
     await wrapper.findAll('button').find((b) => b.text().includes('Keluar')).trigger('click');
     await flushPromises();
     expect(useAuthStore(pinia).isAuthenticated).toBe(false);
-    expect(router.currentRoute.value.name).toBe('admin-login');
+    expect(router.currentRoute.value.name).toBe('login');
   });
 
   it('tautan Situs menuju beranda publik', async () => {

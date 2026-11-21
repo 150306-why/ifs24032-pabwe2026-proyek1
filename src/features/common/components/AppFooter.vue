@@ -13,10 +13,10 @@ import BrandMark from '@/features/common/components/BrandMark.vue';
         </p>
       </div>
       <nav class="grid grid-cols-2 gap-x-10 gap-y-2 text-sm" aria-label="Tautan footer">
-        <RouterLink to="/jadwal" class="hover:text-white">Cari jadwal</RouterLink>
+        <RouterLink to="/jadwal" class="hover:text-white">Jadwal kapal</RouterLink>
+        <RouterLink to="/pesan" class="hover:text-white">Pesan tiket</RouterLink>
         <RouterLink to="/verifikasi" class="hover:text-white">Cek keaslian tiket</RouterLink>
         <RouterLink to="/tiket-saya" class="hover:text-white">Tiket saya</RouterLink>
-        <RouterLink to="/admin/login" class="hover:text-white">Masuk petugas</RouterLink>
       </nav>
     </div>
     <p class="border-t border-white/10 px-4 py-4 text-center text-xs text-lake-400">

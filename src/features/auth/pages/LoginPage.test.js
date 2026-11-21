@@ -82,9 +82,36 @@ describe('LoginPage', () => {
     expect(router.currentRoute.value.name).toBe('admin-dashboard');
   });
 
-  it('menyediakan tautan ke masuk admin dan pelanggan bisa menampilkan password', async () => {
+  it('admin mengikuti redirect ke halaman admin bila ada', async () => {
+    authApi.login.mockResolvedValue({ token: 'tok', user: { id: 9, name: 'Admin', role: 'admin' } });
+    const { wrapper, router } = await mountWithApp(LoginPage, { route: '/masuk?redirect=/admin/bookings' });
+    await fillAndSubmit(wrapper, 'admin@tobatix.test', 'password123');
+    expect(router.currentRoute.value.fullPath).toBe('/admin/bookings');
+  });
+
+  it('pelanggan tidak pernah dikirim ke halaman admin walau redirect menunjuk ke sana', async () => {
+    const { wrapper, router } = await mountWithApp(LoginPage, { route: '/masuk?redirect=/admin/users' });
+    await fillAndSubmit(wrapper, 'budi@test.com', 'password123');
+    expect(router.currentRoute.value.fullPath).toBe('/');
+  });
+
+  it('satu halaman untuk semua peran: tanpa tautan masuk admin atau petugas', async () => {
     const { wrapper } = await mountWithApp(LoginPage, { route: '/masuk' });
-    expect(wrapper.find('a[href="/admin/login"]').exists()).toBe(true);
+    expect(wrapper.find('a[href="/admin/login"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('admin');
+    expect(wrapper.text()).not.toContain('petugas');
+  });
+
+  it('tombol Masuk memakai warna aksi utama (biru), bukan merah', async () => {
+    const { wrapper } = await mountWithApp(LoginPage, { route: '/masuk' });
+    const button = wrapper.find('#btn-submit');
+    expect(button.text()).toBe('Masuk');
+    expect(button.classes()).toContain('bg-lake-800');
+    expect(button.classes().some((c) => c.startsWith('bg-ulos'))).toBe(false);
+  });
+
+  it('pelanggan bisa menampilkan password', async () => {
+    const { wrapper } = await mountWithApp(LoginPage, { route: '/masuk' });
     expect(wrapper.find('#password').attributes('type')).toBe('password');
     await wrapper.find('input[type="checkbox"]').setValue(true);
     expect(wrapper.find('#password').attributes('type')).toBe('text');

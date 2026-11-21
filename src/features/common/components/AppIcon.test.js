@@ -12,6 +12,11 @@ describe('AppIcon', () => {
     expect(mount(AppIcon, { props: { name: 'search' } }).find('circle').exists()).toBe(true);
   });
 
+  it.each(['calendar', 'ship', 'shield', 'ticket', 'user', 'logout', 'login', 'userplus'])('ikon navigasi %s tersedia (bukan ikon peringatan)', (name) => {
+    const fallback = mount(AppIcon, { props: { name: 'tidak-ada' } }).html();
+    expect(mount(AppIcon, { props: { name } }).html()).not.toBe(fallback);
+  });
+
   it('nama tidak dikenal memakai ikon peringatan', () => {
     const wrapper = mount(AppIcon, { props: { name: 'tidak-ada' } });
     expect(wrapper.find('circle').exists()).toBe(true);

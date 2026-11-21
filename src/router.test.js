@@ -59,9 +59,9 @@ describe('authGuard', () => {
     });
   });
 
-  it('halaman admin tanpa login diarahkan ke pintu masuk admin', async () => {
+  it('halaman admin tanpa login diarahkan ke halaman masuk yang sama dengan pelanggan', async () => {
     await expect(authGuard(route({ requiresAuth: true, role: 'admin' }, '/admin/schedules'))).resolves.toEqual({
-      name: 'admin-login',
+      name: 'login',
       query: { redirect: '/admin/schedules' },
     });
   });
@@ -124,9 +124,9 @@ describe('definisi router', () => {
   it('memiliki semua route bernama yang dipakai aplikasi', () => {
     const names = router.getRoutes().map((r) => r.name).filter(Boolean);
     expect(names).toEqual(expect.arrayContaining([
-      'home', 'schedules', 'schedule-detail', 'login', 'register', 'my-bookings',
+      'home', 'schedules', 'book', 'booking-new', 'login', 'register', 'my-bookings',
       'booking-detail', 'payment', 'admin-checkin', 'admin-resource', 'not-found',
-      'admin-login', 'admin-dashboard', 'admin-bookings', 'admin-users', 'profile', 'verify-ticket',
+      'admin-dashboard', 'admin-bookings', 'admin-users', 'profile', 'verify-ticket',
     ]));
   });
 
@@ -136,13 +136,18 @@ describe('definisi router', () => {
     expect(meta('payment')).toEqual({ requiresAuth: true });
     expect(meta('profile')).toEqual({ requiresAuth: true });
     expect(meta('login')).toEqual({ guestOnly: true, layout: 'bare' });
-    expect(meta('admin-login')).toEqual({ guestOnly: true, layout: 'bare' });
     expect(meta('register')).toEqual({ guestOnly: true, layout: 'bare' });
     const admin = { requiresAuth: true, role: 'admin', layout: 'admin' };
     ['admin-dashboard', 'admin-checkin', 'admin-bookings', 'admin-users', 'admin-resource'].forEach((n) => {
       expect(meta(n)).toEqual(admin);
     });
     expect(meta('home')).toEqual({});
+    expect(meta('schedules')).toEqual({});
+    expect(meta('book')).toEqual({});
+  });
+
+  it('tidak ada lagi route halaman masuk admin terpisah', () => {
+    expect(router.getRoutes().some((r) => r.name === 'admin-login')).toBe(false);
   });
 
   it('semua halaman lazy-load dapat dimuat', async () => {
@@ -172,10 +177,33 @@ describe('definisi router', () => {
     expect(router.currentRoute.value.name).toBe('login');
   });
 
-  it('tamu yang membuka halaman admin diarahkan ke login admin', async () => {
+  it('tamu yang membuka halaman admin diarahkan ke halaman masuk umum, bukan login admin', async () => {
     await router.push('/admin/schedules');
-    expect(router.currentRoute.value.name).toBe('admin-login');
+    expect(router.currentRoute.value.name).toBe('login');
+    expect(router.currentRoute.value.path).toBe('/masuk');
     expect(router.currentRoute.value.query.redirect).toBe('/admin/schedules');
+  });
+
+  it('tautan lama /admin/login dialihkan ke halaman masuk umum beserta query-nya', async () => {
+    await router.push('/admin/login?redirect=/admin/bookings');
+    expect(router.currentRoute.value.name).toBe('login');
+    expect(router.currentRoute.value.query.redirect).toBe('/admin/bookings');
+  });
+
+  it('/jadwal adalah halaman informasi, /pesan halaman pemesanan', async () => {
+    await router.push('/jadwal');
+    expect(router.currentRoute.value.name).toBe('schedules');
+    await router.push('/pesan');
+    expect(router.currentRoute.value.name).toBe('book');
+    await router.push('/pesan/5');
+    expect(router.currentRoute.value.name).toBe('booking-new');
+    expect(router.currentRoute.value.params.id).toBe('5');
+  });
+
+  it('tautan lama /jadwal/:id dialihkan ke form pemesanan', async () => {
+    await router.push('/jadwal/5');
+    expect(router.currentRoute.value.name).toBe('booking-new');
+    expect(router.currentRoute.value.path).toBe('/pesan/5');
   });
 
   it('admin yang sudah login dialihkan dari /admin/login ke dasbor', async () => {

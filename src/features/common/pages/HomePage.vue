@@ -15,7 +15,7 @@ const routes = useAsync(fetchRoutes);
 const popular = computed(() => (routes.data.value || []).slice(0, 6));
 
 function search(query) {
-  router.push({ name: 'schedules', query });
+  router.push({ name: 'book', query });
 }
 
 function openRoute(r) {
@@ -23,7 +23,7 @@ function openRoute(r) {
 }
 
 const STEPS = [
-  { icon: 'search', title: 'Pilih jadwal', text: 'Cari rute dan tanggal, lihat tarif serta sisa kursi langsung.' },
+  { icon: 'search', title: 'Pilih keberangkatan', text: 'Cari rute dan tanggal, lihat tarif serta sisa kursi langsung.' },
   { icon: 'wallet', title: 'Bayar dalam 15 menit', text: 'Isi data penumpang, lalu selesaikan pembayaran sebelum waktu habis.' },
   { icon: 'qr', title: 'Tunjukkan kode QR', text: 'Tiket ada di ponsel Anda. Petugas memindainya saat naik kapal.' },
 ];
@@ -53,7 +53,7 @@ onMounted(() => {
 
     <section v-if="popular.length" class="mt-14" aria-labelledby="rute-populer">
       <h2 id="rute-populer" class="text-2xl font-bold text-lake-900">Rute penyeberangan</h2>
-      <p class="mb-5 mt-1 text-slate-600">Pilih salah satu untuk melihat jadwal hari ini.</p>
+      <p class="mb-5 mt-1 text-slate-600">Pilih salah satu untuk melihat keberangkatan hari ini.</p>
       <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <li v-for="r in popular" :key="r.id">
           <button class="card-flat group flex w-full flex-col gap-3 p-5 text-left transition hover:border-lake-400 hover:shadow-lift" @click="openRoute(r)">

@@ -8,7 +8,7 @@ import { useAuthStore } from '@/features/auth/states/authStore';
 import { useBookingStore } from '@/features/bookings/states/bookingsStore';
 import { getErrorMessage } from '@/helpers/errorHelper';
 import {
-  addMinutes, formatDateTime, formatDuration, formatRupiah, formatTime,
+  addMinutes, formatDateTime, formatDuration, formatRupiah, formatTime, toDateInput,
 } from '@/helpers/formatHelper';
 import AsyncState from '@/features/common/components/AsyncState.vue';
 import AppIcon from '@/features/common/components/AppIcon.vue';
@@ -28,6 +28,12 @@ const form = usePassengerForm(fares, seatsLeft);
 const submitting = ref(false);
 const submitError = ref('');
 const bookable = computed(() => schedule.data.value?.status === 'open' && seatsLeft.value > 0);
+/** Kembali ke hasil pencarian yang sama (rute dan tanggal keberangkatan ini). */
+const backToResults = computed(() => {
+  const s = schedule.data.value;
+  if (!s) return { name: 'book' };
+  return { name: 'book', query: { origin: s.route.origin.id, destination: s.route.destination.id, date: toDateInput(s.departure_at) } };
+});
 
 async function submit() {
   submitError.value = '';
@@ -57,7 +63,7 @@ onMounted(schedule.run);
   <AsyncState :loading="schedule.loading.value" :error="schedule.error.value" @retry="schedule.run">
     <section v-if="schedule.data.value" class="space-y-6">
       <div>
-        <RouterLink to="/jadwal" class="link mb-3 inline-block text-sm">Kembali ke jadwal</RouterLink>
+        <RouterLink :to="backToResults" class="link mb-3 inline-block text-sm">Kembali ke pilihan jadwal</RouterLink>
         <h1 class="page-title !mb-1">
           {{ schedule.data.value.route.origin.name }} → {{ schedule.data.value.route.destination.name }}
         </h1>
@@ -111,7 +117,8 @@ onMounted(schedule.run);
           <div class="p-5">
             <p class="text-sm text-slate-600">Total (estimasi)</p>
             <p class="font-display text-3xl font-extrabold text-pine-700" aria-live="polite">{{ formatRupiah(form.total.value) }}</p>
-            <BaseButton type="submit" variant="accent" size="lg" class="mt-4 w-full" :loading="submitting">
+            <BaseButton type="submit" variant="success" size="lg" class="mt-4 w-full" :loading="submitting">
+              <AppIcon :name="auth.isAuthenticated ? 'ticket' : 'login'" :size="18" />
               {{ auth.isAuthenticated ? 'Pesan sekarang' : 'Masuk untuk memesan' }}
             </BaseButton>
             <p v-if="submitError" class="mt-3 text-sm font-medium text-ulos-700" role="alert">{{ submitError }}</p>

@@ -49,6 +49,11 @@ export function formatDayShort(iso) {
   return new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ }).format(new Date(iso));
 }
 
+/** ISO -> "2026-11-21" menurut tanggal WIB (untuk mengisi input date dan query pencarian). */
+export function toDateInput(iso) {
+  return new Date(iso).toLocaleDateString('sv-SE', { timeZone: TZ });
+}
+
 /** YYYY-MM-DD hari ini ditambah n hari (lokal), untuk pilihan tanggal cepat. */
 export function dateInputFromToday(offsetDays = 0) {
   const d = new Date();

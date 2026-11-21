@@ -6,11 +6,11 @@ Aplikasi pemesanan tiket kapal penyeberangan dan wisata di Danau Toba. Proyek 1 
 
 ## Fitur
 
-- Cari jadwal berdasarkan asal, tujuan, tanggal (dengan paginasi); sisa kursi dan tarif tampil per jadwal.
+- Halaman **Jadwal** (`/jadwal`) hanya berisi informasi keberangkatan kapal (filter opsional, paginasi). Pemesanan dipisah di halaman **Pesan tiket** (`/pesan`): pilih rute dan tanggal, lihat tarif dan sisa kursi, lalu pilih keberangkatan menuju form penumpang (`/pesan/:id`).
 - Pemesanan dengan banyak penumpang (dewasa/anak), total harga live; harga final selalu dihitung server.
 - Pembayaran simulasi dengan hitung mundur 15 menit; booking kadaluarsa otomatis batal dan kuota kembali.
 - Tiket dengan kode QR, pembatalan booking (kuota dikembalikan), verifikasi tiket publik.
-- Dua pintu masuk terpisah: `/masuk` (alias `/auth/login`) untuk pelanggan dan `/admin/login` untuk admin. Halaman admin menolak akun pelanggan.
+- Satu halaman masuk untuk semua peran: `/masuk` (alias `/auth/login`). Admin otomatis diarahkan ke panel `/admin`, pelanggan ke beranda atau tujuan semula. Halaman admin tetap menolak akun pelanggan (guard role). `/admin/login` dan `/jadwal/:id` lama dialihkan.
 - Pelanggan: profil (ubah nama, ganti password), tiket bergaya boarding pass dengan QR, cetak tiket, filter status pesanan, cek keaslian tiket publik (`/verifikasi`).
 - Admin (layout sidebar): dasbor (pendapatan 7 hari, status booking, rute terlaris, keberangkatan hari ini), kelola pelabuhan, kapal, rute (+tarif), jadwal (berpaginasi), semua booking (filter, cari, batalkan), daftar pengguna, dan check-in tiket.
 - Keamanan: bcrypt, JWT, validasi zod, helmet, CORS terbatas, rate limit pada `/auth`, query terparameter, otorisasi per resource.

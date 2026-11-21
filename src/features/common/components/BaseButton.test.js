@@ -14,10 +14,16 @@ describe('BaseButton', () => {
     ['secondary', 'border-lake-200'],
     ['danger', 'text-ulos-700'],
     ['primary', 'bg-lake-800'],
-    ['accent', 'bg-ulos-600'],
+    ['success', 'bg-pine-600'],
     ['ghost', 'hover:bg-lake-100'],
   ])('varian %s', (variant, cls) => {
     expect(mount(BaseButton, { props: { variant } }).classes()).toContain(cls);
+  });
+
+  it('warna merah hanya untuk aksi destruktif: tidak ada varian solid merah', () => {
+    const solidRed = ['primary', 'success', 'secondary', 'ghost']
+      .filter((variant) => mount(BaseButton, { props: { variant } }).classes().some((c) => /^bg-ulos-/.test(c)));
+    expect(solidRed).toEqual([]);
   });
 
   it('type submit dapat diatur', () => {

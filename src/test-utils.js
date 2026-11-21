@@ -13,10 +13,10 @@ export function createTestRouter() {
     routes: [
       { path: '/', name: 'home', component: Stub },
       { path: '/jadwal', name: 'schedules', component: Stub },
-      { path: '/jadwal/:id', name: 'schedule-detail', component: Stub },
+      { path: '/pesan', name: 'book', component: Stub },
+      { path: '/pesan/:id', name: 'booking-new', component: Stub },
       { path: '/verifikasi/:code?', name: 'verify-ticket', component: Stub },
       { path: '/masuk', name: 'login', component: Stub },
-      { path: '/admin/login', name: 'admin-login', component: Stub },
       { path: '/profil', name: 'profile', component: Stub },
       { path: '/daftar', name: 'register', component: Stub },
       { path: '/tiket-saya', name: 'my-bookings', component: Stub },

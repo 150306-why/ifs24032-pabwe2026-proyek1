@@ -13,9 +13,9 @@ describe('AuthShell', () => {
     expect(wrapper.text()).not.toContain('Khusus petugas');
   });
 
-  it('varian admin memakai teks dan lencana petugas', async () => {
-    const { wrapper } = await render({ admin: true });
-    expect(wrapper.text()).toContain('Khusus petugas');
-    expect(wrapper.text()).toContain('Pantau jadwal');
+  it('satu tampilan untuk semua peran: tanpa lencana atau teks khusus petugas', async () => {
+    const { wrapper } = await render();
+    expect(wrapper.text()).not.toContain('Khusus petugas');
+    expect(wrapper.text()).not.toContain('Pantau jadwal');
   });
 });

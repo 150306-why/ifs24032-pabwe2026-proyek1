@@ -4,13 +4,9 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/features/auth/states/authStore';
 import { getErrorMessage, getFieldErrors } from '@/helpers/errorHelper';
 import { FORM_MESSAGES, isValidEmail } from '@/helpers/validationHelper';
+import AppIcon from '@/features/common/components/AppIcon.vue';
 import BaseButton from '@/features/common/components/BaseButton.vue';
 import BaseInput from '@/features/common/components/BaseInput.vue';
-
-const props = defineProps({
-  /** 'customer' menerima semua akun (admin dialihkan ke panel); 'admin' hanya menerima admin. */
-  mode: { type: String, default: 'customer' },
-});
 
 const auth = useAuthStore();
 const route = useRoute();
@@ -38,11 +34,11 @@ function safeRedirect() {
   return target.startsWith('/') && !target.startsWith('//') ? target : '';
 }
 
+/** Admin diarahkan ke panel; pelanggan tidak pernah dikirim ke halaman /admin. */
 function destinationFor(user) {
   const redirect = safeRedirect();
-  if (props.mode === 'admin') return redirect.startsWith('/admin') ? redirect : '/admin';
   if (user.role === 'admin') return redirect || '/admin';
-  return redirect || '/';
+  return redirect && !redirect.startsWith('/admin') ? redirect : '/';
 }
 
 async function submit() {
@@ -51,11 +47,6 @@ async function submit() {
   loading.value = true;
   try {
     const user = await auth.login({ email: form.email.trim(), password: form.password });
-    if (props.mode === 'admin' && user.role !== 'admin') {
-      auth.logout();
-      message.value = 'Akun ini bukan akun admin. Gunakan halaman masuk pelanggan.';
-      return;
-    }
     router.push(destinationFor(user));
   } catch (err) {
     errors.value = getFieldErrors(err);
@@ -74,7 +65,7 @@ async function submit() {
       type="email"
       label="Email"
       autocomplete="username"
-      :placeholder="mode === 'admin' ? 'admin@tobatix.test' : 'nama@email.com'"
+      placeholder="nama@email.com"
       :error="errors.email"
     />
     <div>
@@ -92,8 +83,8 @@ async function submit() {
       </label>
     </div>
     <p v-if="message" class="rounded-xl bg-ulos-50 px-3.5 py-2.5 text-sm font-medium text-ulos-700" role="alert">{{ message }}</p>
-    <BaseButton id="btn-submit" type="submit" size="lg" class="w-full" :variant="mode === 'admin' ? 'primary' : 'accent'" :loading="loading">
-      {{ mode === 'admin' ? 'Masuk ke panel admin' : 'Masuk' }}
+    <BaseButton id="btn-submit" type="submit" size="lg" class="w-full" :loading="loading">
+      <AppIcon name="login" :size="18" /> Masuk
     </BaseButton>
   </form>
 </template>

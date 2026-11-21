@@ -6,13 +6,18 @@ const admin = { requiresAuth: true, role: 'admin', layout: 'admin' };
 
 const routes = [
   { path: '/', name: 'home', component: HomePage },
+  // Jadwal = informasi keberangkatan saja. Pemesanan ada di /pesan.
   { path: '/jadwal', name: 'schedules', component: () => import('@/features/schedules/pages/SchedulesPage.vue') },
-  { path: '/jadwal/:id', name: 'schedule-detail', component: () => import('@/features/schedules/pages/ScheduleDetailPage.vue') },
+  // Tautan lama /jadwal/:id (hasil pencarian + form pemesanan) dialihkan ke form pemesanan baru.
+  { path: '/jadwal/:id', redirect: (to) => ({ name: 'booking-new', params: { id: to.params.id } }) },
+  { path: '/pesan', name: 'book', component: () => import('@/features/bookings/pages/BookTicketPage.vue') },
+  { path: '/pesan/:id', name: 'booking-new', component: () => import('@/features/bookings/pages/NewBookingPage.vue') },
   { path: '/verifikasi/:code?', name: 'verify-ticket', component: () => import('@/features/tickets/pages/VerifyTicketPage.vue') },
 
-  // Masuk pelanggan (alias /auth/login) dan masuk admin dipisah agar jelas peruntukannya.
+  // Satu pintu masuk untuk semua peran; tujuan setelah login ditentukan oleh role (admin ke panel).
   { path: '/masuk', alias: '/auth/login', name: 'login', component: () => import('@/features/auth/pages/LoginPage.vue'), meta: { guestOnly: true, layout: 'bare' } },
-  { path: '/admin/login', name: 'admin-login', component: () => import('@/features/auth/pages/AdminLoginPage.vue'), meta: { guestOnly: true, layout: 'bare' } },
+  // Tautan lama halaman masuk admin dialihkan ke halaman masuk yang sama.
+  { path: '/admin/login', redirect: (to) => ({ name: 'login', query: to.query }) },
   { path: '/daftar', name: 'register', component: () => import('@/features/auth/pages/RegisterPage.vue'), meta: { guestOnly: true, layout: 'bare' } },
 
   { path: '/profil', name: 'profile', component: () => import('@/features/auth/pages/ProfilePage.vue'), meta: { requiresAuth: true } },
@@ -41,9 +46,7 @@ export async function authGuard(to) {
   if (auth.token && !auth.user) await auth.fetchMe();
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    // Halaman admin punya pintu masuk sendiri.
-    const name = to.meta.role === 'admin' ? 'admin-login' : 'login';
-    return { name, query: { redirect: to.fullPath } };
+    return { name: 'login', query: { redirect: to.fullPath } };
   }
   if (to.meta.role && auth.user?.role !== to.meta.role) return { name: 'home' };
   if (to.meta.guestOnly && auth.isAuthenticated) return { name: auth.isAdmin ? 'admin-dashboard' : 'home' };

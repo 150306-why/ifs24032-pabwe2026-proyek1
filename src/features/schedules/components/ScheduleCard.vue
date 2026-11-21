@@ -1,8 +1,14 @@
 <script setup>
-import { addMinutes, formatDuration, formatRupiah, formatTime } from '@/helpers/formatHelper';
+import {
+  addMinutes, formatDayShort, formatDuration, formatRupiah, formatTime,
+} from '@/helpers/formatHelper';
 import AppIcon from '@/features/common/components/AppIcon.vue';
 
-defineProps({ schedule: { type: Object, required: true } });
+defineProps({
+  schedule: { type: Object, required: true },
+  /** false: kartu informasi jadwal saja. true: tampilkan tarif, sisa kursi, dan tombol Pilih untuk memesan. */
+  bookable: Boolean,
+});
 
 const TYPE_LABEL = { ferry: 'Ferry', speedboat: 'Speedboat', wisata: 'Kapal wisata' };
 </script>
@@ -32,15 +38,21 @@ const TYPE_LABEL = { ferry: 'Ferry', speedboat: 'Speedboat', wisata: 'Kapal wisa
     <div class="flex items-center justify-between gap-4 border-t border-dashed border-lake-200 pt-4 sm:w-52 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
       <div class="sm:text-right">
         <p class="sr-only">{{ schedule.route.origin.name }} → {{ schedule.route.destination.name }}, {{ schedule.boat.name }}, berangkat {{ formatTime(schedule.departure_at) }} WIB</p>
-        <p class="text-xs text-slate-500">{{ schedule.boat.name }}</p>
-        <p class="font-display text-xl font-extrabold text-pine-700">{{ formatRupiah(schedule.fares.dewasa) }}</p>
-        <p class="text-xs font-medium" :class="schedule.seats_left <= 5 ? 'text-ulos-700' : 'text-slate-500'">
-          Sisa {{ schedule.seats_left }} kursi
+        <p class="inline-flex items-center gap-1.5 text-sm font-semibold text-lake-800">
+          <AppIcon name="calendar" :size="14" /> {{ formatDayShort(schedule.departure_at) }}
         </p>
+        <p class="text-xs text-slate-500">{{ schedule.boat.name }}</p>
+        <template v-if="bookable">
+          <p class="mt-1 font-display text-xl font-extrabold text-pine-700">{{ formatRupiah(schedule.fares.dewasa) }}</p>
+          <p class="text-xs font-medium" :class="schedule.seats_left <= 5 ? 'text-ulos-700' : 'text-slate-500'">
+            Sisa {{ schedule.seats_left }} kursi
+          </p>
+        </template>
       </div>
       <RouterLink
-        :to="{ name: 'schedule-detail', params: { id: schedule.id } }"
-        class="rounded-xl bg-ulos-600 px-5 py-2.5 font-semibold text-white transition hover:bg-ulos-700"
+        v-if="bookable"
+        :to="{ name: 'booking-new', params: { id: schedule.id } }"
+        class="rounded-xl bg-lake-800 px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-lake-900"
         :aria-label="`Pilih jadwal ${schedule.route.origin.name} ke ${schedule.route.destination.name} pukul ${formatTime(schedule.departure_at)}`"
       >
         Pilih

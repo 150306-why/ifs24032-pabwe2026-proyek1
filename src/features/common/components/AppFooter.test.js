@@ -3,10 +3,16 @@ import { mountWithApp } from '@/test-utils';
 import AppFooter from './AppFooter.vue';
 
 describe('AppFooter', () => {
-  it('menampilkan catatan data contoh dan tautan penting termasuk masuk petugas', async () => {
+  it('menampilkan catatan data contoh dan tautan penting pelanggan', async () => {
     const { wrapper } = await mountWithApp(AppFooter);
     expect(wrapper.text()).toContain('Data jadwal dan harga hanyalah contoh');
     const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'));
-    expect(hrefs).toEqual(expect.arrayContaining(['/jadwal', '/verifikasi', '/tiket-saya', '/admin/login']));
+    expect(hrefs).toEqual(expect.arrayContaining(['/jadwal', '/pesan', '/verifikasi', '/tiket-saya']));
+  });
+
+  it('tidak menampilkan pintu masuk petugas di sisi pelanggan', async () => {
+    const { wrapper } = await mountWithApp(AppFooter);
+    expect(wrapper.text()).not.toContain('petugas');
+    expect(wrapper.findAll('a').some((a) => a.attributes('href').startsWith('/admin'))).toBe(false);
   });
 });

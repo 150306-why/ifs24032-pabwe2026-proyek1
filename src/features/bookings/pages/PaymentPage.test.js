@@ -67,10 +67,10 @@ describe('PaymentPage', () => {
     expect(router.currentRoute.value.name).toBe('booking-detail');
   });
 
-  it('booking dibatalkan menampilkan pesan dan tautan cari jadwal', async () => {
+  it('booking dibatalkan menampilkan pesan dan tautan pesan jadwal lain', async () => {
     const { wrapper } = await render({ ...SAMPLE_BOOKING, status: 'cancelled', expires_at: null });
     expect(wrapper.text()).toContain('Booking ini dibatalkan atau sudah kadaluarsa.');
-    expect(findByText(wrapper, 'a', 'Cari jadwal lain').attributes('href')).toBe('/jadwal');
+    expect(findByText(wrapper, 'a', 'Pesan jadwal lain').attributes('href')).toBe('/pesan');
     expect(findByText(wrapper, 'button', 'Bayar sekarang (simulasi)')).toBeUndefined();
   });
 

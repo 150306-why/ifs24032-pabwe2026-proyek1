@@ -20,13 +20,13 @@ vi.mock('@/features/bookings/api/bookingApi', () => ({
 
 import { fetchSchedule } from '@/features/schedules/api/catalogApi';
 import { createBooking } from '@/features/bookings/api/bookingApi';
-import ScheduleDetailPage from './ScheduleDetailPage.vue';
+import NewBookingPage from './NewBookingPage.vue';
 
 const CUSTOMER = { token: 't', user: { id: 1, name: 'Budi', role: 'customer' } };
 
 async function render({ schedule = SAMPLE_SCHEDULE, auth } = {}) {
   fetchSchedule.mockResolvedValue(schedule);
-  const app = await mountWithApp(ScheduleDetailPage, { route: '/jadwal/5', auth });
+  const app = await mountWithApp(NewBookingPage, { route: '/pesan/5', auth });
   await flushPromises();
   return app;
 }
@@ -36,7 +36,7 @@ const submit = async (wrapper) => {
   await flushPromises();
 };
 
-describe('ScheduleDetailPage', () => {
+describe('NewBookingPage', () => {
   beforeEach(() => { vi.resetAllMocks(); });
 
   it('memuat jadwal berdasarkan id di URL dan menampilkan ringkasannya', async () => {
@@ -48,6 +48,20 @@ describe('ScheduleDetailPage', () => {
     expect(text).toContain('Sisa 5 kursi');
     expect(squash(text)).toContain('DewasaRp20.000');
     expect(squash(text)).toContain('AnakRp12.000');
+  });
+
+  it('tautan kembali menuju hasil pencarian yang sama (rute dan tanggal keberangkatan)', async () => {
+    const { wrapper } = await render();
+    const back = findByText(wrapper, 'a', 'Kembali ke pilihan jadwal');
+    expect(back.attributes('href')).toBe('/pesan?origin=1&destination=2&date=2030-01-01');
+  });
+
+  it('tombol Pesan sekarang berwarna hijau (aksi transaksi), bukan merah', async () => {
+    const { wrapper } = await render({ auth: CUSTOMER });
+    const button = wrapper.find('button[type="submit"]');
+    expect(button.text()).toContain('Pesan sekarang');
+    expect(button.classes()).toContain('bg-pine-600');
+    expect(button.classes().some((c) => c.startsWith('bg-ulos'))).toBe(false);
   });
 
   it('total estimasi mengikuti jumlah dan kategori penumpang', async () => {
@@ -92,7 +106,7 @@ describe('ScheduleDetailPage', () => {
     expect(wrapper.text()).toContain('Masuk untuk memesan');
     await submit(wrapper);
     expect(router.currentRoute.value.name).toBe('login');
-    expect(router.currentRoute.value.query.redirect).toBe('/jadwal/5');
+    expect(router.currentRoute.value.query.redirect).toBe('/pesan/5');
     expect(createBooking).not.toHaveBeenCalled();
   });
 
@@ -123,13 +137,13 @@ describe('ScheduleDetailPage', () => {
     await wrapper.find('#passenger-name-0').setValue('Budi');
     await submit(wrapper);
     expect(wrapper.find('[role="alert"]').text()).toBe('Kursi tidak cukup');
-    expect(router.currentRoute.value.name).toBe('schedule-detail');
+    expect(router.currentRoute.value.name).toBe('booking-new');
   });
 
   it('gagal memuat jadwal menampilkan error dan bisa dicoba lagi', async () => {
     fetchSchedule.mockRejectedValueOnce(apiError('Jadwal tidak ditemukan', undefined, 404));
     fetchSchedule.mockResolvedValue(SAMPLE_SCHEDULE);
-    const { wrapper } = await mountWithApp(ScheduleDetailPage, { route: '/jadwal/5' });
+    const { wrapper } = await mountWithApp(NewBookingPage, { route: '/pesan/5' });
     await flushPromises();
     expect(wrapper.text()).toContain('Jadwal tidak ditemukan');
 

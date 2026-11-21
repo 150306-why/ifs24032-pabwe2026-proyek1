@@ -37,6 +37,34 @@ describe('AppHeader', () => {
     expect(wrapper.text()).not.toContain('Tiket saya');
   });
 
+  it('menu Jadwal dan Pesan tiket terpisah, masing-masing ke halamannya', async () => {
+    const { wrapper } = await mountWithApp(AppHeader);
+    expect(findByText(wrapper, 'a', 'Jadwal').attributes('href')).toBe('/jadwal');
+    expect(findByText(wrapper, 'a', 'Pesan tiket').attributes('href')).toBe('/pesan');
+  });
+
+  it('setiap menu halaman memiliki ikon', async () => {
+    const { wrapper } = await mountWithApp(AppHeader, { auth: customer });
+    const labels = ['Jadwal', 'Pesan tiket', 'Cek tiket', 'Tiket saya', 'Profil'];
+    labels.forEach((label) => {
+      expect(findByText(wrapper, 'a', label).find('svg').exists(), label).toBe(true);
+    });
+  });
+
+  it('Keluar tampil sebagai tombol berbingkai, berbeda dari tautan halaman', async () => {
+    const { wrapper } = await mountWithApp(AppHeader, { auth: customer });
+    const logout = findByText(wrapper, 'button', 'Keluar');
+    expect(logout.find('svg').exists()).toBe(true);
+    expect(logout.classes()).toContain('border');
+    expect(findByText(wrapper, 'a', 'Jadwal').classes()).not.toContain('border');
+  });
+
+  it('admin tidak melihat tautan Tiket saya dan Profil pelanggan', async () => {
+    const { wrapper } = await mountWithApp(AppHeader, { auth: admin });
+    expect(findByText(wrapper, 'a', 'Profil')).toBeUndefined();
+    expect(findByText(wrapper, 'button', 'Keluar')).toBeDefined();
+  });
+
   it('tombol menu membuka dan menutup navigasi di layar kecil', async () => {
     const { wrapper } = await mountWithApp(AppHeader);
     const toggle = wrapper.find('button[aria-controls="menu-utama"]');

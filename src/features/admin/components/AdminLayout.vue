@@ -10,7 +10,7 @@ const router = useRouter();
 
 function logout() {
   auth.logout();
-  router.push({ name: 'admin-login' });
+  router.push({ name: 'login' });
 }
 </script>
 
