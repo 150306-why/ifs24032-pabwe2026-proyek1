@@ -1,0 +1,17 @@
+{
+  "name": "toba-tix-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend Toba Tix: REST API tiket kapal Danau Toba",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:seed": "node src/seed.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0"
+  }
+}

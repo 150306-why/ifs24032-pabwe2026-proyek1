@@ -13,15 +13,15 @@ Aplikasi pemesanan tiket kapal penyeberangan dan wisata di Danau Toba. Proyek 1 
 - Satu halaman masuk untuk semua peran: `/masuk` (alias `/auth/login`). Admin otomatis diarahkan ke panel `/admin`, pelanggan ke beranda atau tujuan semula. Halaman admin tetap menolak akun pelanggan (guard role). `/admin/login` dan `/jadwal/:id` lama dialihkan.
 - Pelanggan: profil (ubah nama, ganti password), tiket bergaya boarding pass dengan QR, cetak tiket, filter status pesanan, cek keaslian tiket publik (`/verifikasi`).
 - Admin (layout sidebar): dasbor (pendapatan 7 hari, status booking, rute terlaris, keberangkatan hari ini), kelola pelabuhan, kapal, rute (+tarif), jadwal (berpaginasi), semua booking (filter, cari, batalkan), daftar pengguna, dan check-in tiket.
-- Keamanan: bcrypt, JWT, validasi zod, helmet, CORS terbatas, rate limit pada `/auth`, query terparameter, otorisasi per resource.
+- Keamanan: scrypt, JWT, validasi, CORS terbatas, rate limit pada `/auth`, query terparameter, otorisasi per resource.
 
 ## Tech stack
 
 | Lapisan | Teknologi |
 |---|---|
-| Backend | Node.js 20+, Express, better-sqlite3 (SQLite), zod, JWT, bcryptjs, helmet, express-rate-limit |
+| Backend | Node.js 20+, REST API tanpa framework (modul bawaan Node), Turso/libSQL (SQLite), JWT HS256, scrypt |
 | Frontend | Vue 3 (Vite), Vue Router, Pinia, Axios, Tailwind CSS, qrcode |
-| Test | Jest + Supertest (backend), Vitest + Vue Test Utils (frontend), ESLint |
+| Test | node:test (backend), Vitest + Vue Test Utils (frontend), ESLint |
 | CI/CD | Jenkins (`Jenkinsfile`): lint, test + coverage, Trivy, SonarQube, paket ZIP, deploy via API |
 
 ## ERD
@@ -95,8 +95,8 @@ cd backend
 npm install
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 # Edit .env: isi JWT_SECRET (min. 16 karakter acak), SEED_ADMIN_PASSWORD, SEED_CUSTOMER_PASSWORD
-npm run db:seed             # membuat database + data contoh
-npm run dev                 # API di http://localhost:3000/api (cek /api/health)
+# (tanpa mengubah .env, development memakai file SQLite lokal backend/data/tobatix.db)
+npm run dev                 # API di http://localhost:3000/api (cek /api/health); database + data contoh dibuat otomatis
 ```
 
 **Frontend** (terminal baru, di root repo)
@@ -109,24 +109,23 @@ npm run dev                 # buka http://localhost:5173
 
 **Akun demo:** `admin@tobatix.test` dan `customer@tobatix.test`; password adalah nilai `SEED_ADMIN_PASSWORD` dan `SEED_CUSTOMER_PASSWORD` yang Anda isi di `backend/.env`.
 
-> **Bun (opsional):** `bun install` bisa menggantikan `npm install` di backend dan frontend. `better-sqlite3` sudah didaftarkan di `trustedDependencies` agar binary native-nya terpasang. Script tetap berjalan di Node.
+> **Bun (opsional):** `bun install` bisa menggantikan `npm install` di backend dan frontend. Script tetap berjalan di Node.
 
 ## Menjalankan test dan lint
 
 ```bash
-cd backend && npm test && npm run lint   # backend
+cd backend && npm test                    # backend (node:test)
 npm test && npm run lint                  # frontend (root repo)
 # dengan coverage (dipakai Jenkins): npm run test:ci
 ```
 
-Test backend memakai SQLite in-memory (`DB_PATH=:memory:`) sehingga tidak menyentuh data asli.
+Detail backend (endpoint, Turso, environment variable) ada di `backend/README.md`.
 
 **Cakupan test** (setiap file `.js` dan `.vue` di `src` punya test):
 
 | Bagian | Lokasi | Isi |
 |---|---|---|
-| Backend, alur API | `backend/test/*.test.js` | auth, katalog (pelabuhan/kapal/rute/jadwal admin), booking, tiket, infrastruktur HTTP |
-| Backend, unit | `backend/test/unit/*.test.js` | utils, middleware, skema zod, config/db/init/seed, `server.js`, service (booking, tiket, jadwal) |
+| Backend, alur API | `backend/test/*.test.js` | auth, katalog, booking, admin |
 | Frontend | `src/**/*.test.js` di samping file yang diuji | api, state (store), hook, helper, komponen, page, router, `App.vue`, `main.js` |
 | Helper uji frontend | `src/test-utils.js` (setup global di `src/setupTests.js`) | router uji, mount dengan Pinia, data contoh |
 
@@ -161,14 +160,14 @@ Pipeline ada di `Jenkinsfile` (satu aplikasi, dibaca dari root repo). Alurnya: i
 
 Platform menerima ZIP dari Jenkins dan membangun aplikasinya. Pengaturan per aplikasi:
 
-1. **Backend** (`backend-app.zip`, Node.js): build `npm install`, start `npm start`. Environment variable di platform (tidak ikut ZIP): `NODE_ENV=production`, `JWT_SECRET`, `CORS_ORIGIN` (URL frontend), `DB_PATH`, `SEED_ADMIN_PASSWORD`, `SEED_CUSTOMER_PASSWORD`. `PORT` biasanya disediakan platform.
-2. **Penyimpanan SQLite.** SQLite adalah file. Jika filesystem platform sementara, data baru (akun, booking) hilang saat restart/redeploy. Aplikasi otomatis seed ulang saat start bila DB kosong sehingga data contoh dan akun demo selalu ada. Untuk data persisten, arahkan `DB_PATH` ke disk persisten bila tersedia.
+1. **Backend** (`backend-app.zip`, Node.js): build `npm install`, start `npm start`. Environment variable di platform (tidak ikut ZIP): `NODE_ENV=production`, `JWT_SECRET`, `CORS_ORIGIN` (URL frontend), `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `SEED_ADMIN_PASSWORD`, `SEED_CUSTOMER_PASSWORD`. `PORT` biasanya disediakan platform.
+2. **Database permanen (Turso).** Data akun dan booking disimpan di Turso sehingga tidak hilang saat restart/redeploy. Panduan membuat database ada di `backend/README.md`.
 3. **Frontend** (`frontend-app.zip`, statis): build `npm run build`, output `dist`. `VITE_API_URL` sudah ditanam lewat `.env.production` saat paket dibuat. Fallback SPA diatur di `vercel.json`.
 4. Uji: buka `<url-backend>/api/health`, lalu buka frontend dan coba login, cari jadwal, booking.
 
 ### Alternatif: Vercel (dua project)
 
-- **Backend:** buat project Vercel dengan Root Directory `backend`, Application Preset **Other**. Entry serverless ada di `backend/api/index.js` dan `backend/vercel.json`. Environment variable: `NODE_ENV=production`, `JWT_SECRET`, `CORS_ORIGIN` (URL frontend), `SEED_ADMIN_PASSWORD`, `SEED_CUSTOMER_PASSWORD`. DB SQLite ditulis ke `/tmp` (sementara), jadi akun dan booking baru bisa hilang saat instance baru dibuat.
+- **Backend:** buat project Vercel dengan Root Directory `backend`, Application Preset **Other**. Entry serverless ada di `backend/api/index.js` dan `backend/vercel.json`. Environment variable: `NODE_ENV=production`, `JWT_SECRET`, `CORS_ORIGIN` (URL frontend), `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `SEED_ADMIN_PASSWORD`, `SEED_CUSTOMER_PASSWORD`.
 - **Frontend:** project Vercel dengan Root Directory `.` (root repo), preset Vite, `VITE_API_URL=https://<backend>.vercel.app/api`. Fallback SPA ada di `vercel.json`.
 
 ## Keputusan desain
@@ -176,13 +175,13 @@ Platform menerima ZIP dari Jenkins dan membangun aplikasinya. Pengaturan per apl
 - Token JWT disimpan di `sessionStorage` (hilang saat tab ditutup, tidak ada `v-html` untuk data pengguna). Cookie httpOnly lebih tahan XSS tetapi butuh perlindungan CSRF dan konfigurasi lintas domain, jadi tidak dipakai di proyek ini.
 - Waktu keberangkatan disimpan sebagai ISO UTC; tampilan dan filter tanggal memakai WIB (UTC+7).
 - Pembatalan booking berstatus `paid` tidak memodelkan pengembalian dana (di luar lingkup).
-- `bcryptjs` dipakai agar tidak perlu kompilasi native untuk hashing password di Jenkins.
+- Hash password memakai `scrypt` bawaan Node sehingga backend hanya butuh satu dependency (`@libsql/client`).
 
 ## Struktur
 
-Frontend berada di root repo (pola yang sama dengan `ifs24039`); folder `backend/`
-masuk `.gitignore` dan dikelola sebagai repo terpisah, sehingga Jenkins, SonarQube,
-dan Vercel membaca `package.json` langsung dari root.
+Monorepo: frontend berada di root repo (Jenkins, SonarQube, dan Vercel membaca
+`package.json` langsung dari root), backend berada di folder `backend/` dengan
+`package.json` sendiri.
 
 ```
 .                       Frontend Vue 3 + Vite (berbasis fitur)
@@ -202,10 +201,11 @@ dan Vercel membaca `package.json` langsung dari root.
   index.html, vite.config.js, eslint.config.js, tailwind.config.js, postcss.config.js
   vercel.json, bunfig.toml, trivy.yaml, .npmrc, .prettierignore, .env.example, .env.production
   Jenkinsfile, sonar-project.properties
-backend/                Express API (repo terpisah, di-ignore git)
-  src/                  app.js, server.js, config/, db/, middlewares/, utils/,
-                        modules/{auth,ports,boats,routes,schedules,bookings,tickets}
-  test/                 tes alur API (*.test.js) dan test/unit/
+backend/                REST API (Node.js + Turso/libSQL)
+  src/                  app.js, server.js, config.js, db.js, schema.js, seed.js,
+                        security.js, validate.js, routes/, services/
+  api/index.js          entry serverless Vercel
+  test/                 tes alur API (auth, catalog, booking, admin)
 ```
 
 Tes frontend (`*.test.js`) diletakkan di samping file yang diuji.

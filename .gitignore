@@ -4,7 +4,6 @@ node_modules
 # output
 out
 dist
-backend
 *.tgz
 *.zip
 
@@ -42,3 +41,8 @@ trivy-results.sarif
 
 # Finder (MacOS) folder config
 .DS_Store
+
+# backend (monorepo)
+backend/node_modules
+backend/.env
+backend/data
