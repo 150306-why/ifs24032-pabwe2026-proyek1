@@ -77,7 +77,7 @@ async function submit() {
         v-bind="passwordAttrs"
         :error="errors.password"
       />
-      <label class="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm text-slate-600">
+      <label class="mt-2 inline-flex cursor-pointer items-center gap-2 text-base text-slate-800">
         <input v-model="showPassword" type="checkbox" class="h-4 w-4 rounded border-lake-300 text-lake-700" />
         Tampilkan password
       </label>

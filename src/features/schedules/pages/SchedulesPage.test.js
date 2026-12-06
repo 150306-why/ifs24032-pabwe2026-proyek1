@@ -110,11 +110,11 @@ describe('SchedulesPage', () => {
     expect(wrapper.find('h1').text()).toBe('Jadwal keberangkatan kapal');
   });
 
-  it('halaman informasi: tanpa tarif, sisa kursi, dan tombol Pilih', async () => {
+  it('halaman jadwal: harga dan sisa kursi langsung tampil, tanpa tombol Pilih', async () => {
     const { wrapper } = await render();
     const text = wrapper.text().replace(/\s/g, '');
-    expect(text).not.toContain('Rp20.000');
-    expect(text).not.toContain('Sisa');
+    expect(text).toContain('Rp20.000');
+    expect(text).toContain('Sisa');
     expect(findByText(wrapper, 'a', 'Pilih')).toBeUndefined();
     expect(wrapper.find('a[href^="/jadwal/"]').exists()).toBe(false);
   });

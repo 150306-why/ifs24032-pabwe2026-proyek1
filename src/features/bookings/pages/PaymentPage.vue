@@ -11,6 +11,7 @@ import AppIcon from '@/features/common/components/AppIcon.vue';
 import AsyncState from '@/features/common/components/AsyncState.vue';
 import BaseButton from '@/features/common/components/BaseButton.vue';
 import StatusBadge from '@/features/bookings/components/StatusBadge.vue';
+import { NO_ADMIN_FEE } from '@/config/contact';
 
 const route = useRoute();
 const router = useRouter();
@@ -37,8 +38,8 @@ async function pay() {
   payError.value = '';
   try {
     await store.pay(code);
-    toast.success('Pembayaran berhasil. Tiket Anda sudah terbit.');
-    router.replace({ name: 'booking-detail', params: { code } });
+    toast.success('Pembayaran berhasil. Kode QR tiket ada di halaman ini.');
+    router.replace({ name: 'booking-detail', params: { code }, query: { bayar: 'sukses' } });
   } catch (err) {
     payError.value = getErrorMessage(err);
   } finally {
@@ -83,13 +84,18 @@ onMounted(async () => {
                 :class="method === m.value ? 'border-lake-700 bg-lake-50' : 'border-lake-100 hover:border-lake-300'"
               >
                 <input v-model="method" type="radio" name="method" :value="m.value" class="h-4 w-4 text-lake-800" />
-                <span><span class="block font-semibold text-lake-900">{{ m.label }}</span><span class="block text-xs text-slate-500">{{ m.hint }}</span></span>
+                <span><span class="block font-semibold text-lake-900">{{ m.label }}</span><span class="block text-sm text-slate-700">{{ m.hint }}</span></span>
               </label>
             </div>
           </fieldset>
 
           <BaseButton variant="success" size="lg" class="w-full" :loading="paying" @click="pay">Bayar sekarang (simulasi)</BaseButton>
-          <p v-if="payError" class="text-sm font-medium text-ulos-700" role="alert">{{ payError }}</p>
+          <p v-if="payError" class="text-base font-medium text-ulos-700" role="alert">{{ payError }}</p>
+          <p class="flex items-start gap-2 rounded-xl bg-lake-50 p-3 text-base text-slate-800">
+            <AppIcon name="qr" :size="20" class="mt-0.5 text-lake-700" />
+            Setelah bayar, kode QR tiket langsung muncul di halaman "Tiket saya".
+          </p>
+          <p class="text-base text-slate-800">Ada kendala pembayaran? <RouterLink to="/bantuan" class="link">Hubungi petugas</RouterLink></p>
         </template>
         <p v-else-if="booking.status === 'cancelled'" class="rounded-2xl bg-slate-100 p-4" role="alert">
           Booking ini dibatalkan atau sudah kadaluarsa.
@@ -110,6 +116,7 @@ onMounted(async () => {
           <p class="font-semibold text-lake-900">Total</p>
           <p class="font-display text-3xl font-extrabold text-pine-700">{{ formatRupiah(booking.total) }}</p>
         </div>
+        <p class="px-5 pb-5 text-sm font-semibold text-pine-800">{{ NO_ADMIN_FEE }}</p>
       </aside>
     </section>
   </AsyncState>

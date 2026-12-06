@@ -14,6 +14,7 @@ import AsyncState from '@/features/common/components/AsyncState.vue';
 import AppIcon from '@/features/common/components/AppIcon.vue';
 import BaseButton from '@/features/common/components/BaseButton.vue';
 import PassengerRow from '@/features/bookings/components/PassengerRow.vue';
+import { NO_ADMIN_FEE } from '@/config/contact';
 
 const route = useRoute();
 const router = useRouter();
@@ -96,15 +97,15 @@ onMounted(schedule.run);
             <div class="flex items-center justify-between gap-2">
               <div>
                 <p class="font-display text-2xl font-extrabold text-lake-900">{{ formatTime(schedule.data.value.departure_at) }}</p>
-                <p class="text-xs text-slate-500">{{ schedule.data.value.route.origin.name }}</p>
+                <p class="text-sm font-medium text-slate-700">{{ schedule.data.value.route.origin.name }}</p>
               </div>
-              <div class="flex flex-1 flex-col items-center text-xs text-slate-500" aria-hidden="true">
-                <AppIcon name="ship" :size="18" class="text-lake-700" />
+              <div class="flex flex-1 flex-col items-center text-sm font-semibold text-slate-700" aria-hidden="true">
+                <AppIcon name="ship" :size="32" class="text-lake-700" />
                 {{ formatDuration(schedule.data.value.duration_min) }}
               </div>
               <div class="text-right">
                 <p class="font-display text-2xl font-extrabold text-lake-900">{{ formatTime(addMinutes(schedule.data.value.departure_at, schedule.data.value.duration_min)) }}</p>
-                <p class="text-xs text-slate-500">{{ schedule.data.value.route.destination.name }}</p>
+                <p class="text-sm font-medium text-slate-700">{{ schedule.data.value.route.destination.name }}</p>
               </div>
             </div>
             <dl class="mt-4 space-y-1.5 text-sm text-slate-600">
@@ -122,7 +123,8 @@ onMounted(schedule.run);
               {{ auth.isAuthenticated ? 'Pesan sekarang' : 'Masuk untuk memesan' }}
             </BaseButton>
             <p v-if="submitError" class="mt-3 text-sm font-medium text-ulos-700" role="alert">{{ submitError }}</p>
-            <p class="mt-3 text-xs text-slate-500">Harga final dihitung server. Booking ditahan 15 menit untuk pembayaran.</p>
+            <p class="mt-3 text-sm font-semibold text-pine-800">{{ NO_ADMIN_FEE }}</p>
+            <p class="mt-1 text-sm text-slate-700">Harga final dihitung server. Booking ditahan 15 menit untuk pembayaran.</p>
           </div>
         </aside>
       </form>

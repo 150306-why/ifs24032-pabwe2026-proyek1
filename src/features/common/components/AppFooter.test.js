@@ -10,6 +10,14 @@ describe('AppFooter', () => {
     expect(hrefs).toEqual(expect.arrayContaining(['/jadwal', '/pesan', '/verifikasi', '/tiket-saya']));
   });
 
+  it('menampilkan kontak resmi dan tautan pusat bantuan', async () => {
+    const { wrapper } = await mountWithApp(AppFooter);
+    const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'));
+    expect(hrefs).toContain('/bantuan');
+    expect(hrefs.some((h) => h.startsWith('mailto:'))).toBe(true);
+    expect(wrapper.text()).toContain('Tanpa biaya admin');
+  });
+
   it('tidak menampilkan pintu masuk petugas di sisi pelanggan', async () => {
     const { wrapper } = await mountWithApp(AppFooter);
     expect(wrapper.text()).not.toContain('petugas');

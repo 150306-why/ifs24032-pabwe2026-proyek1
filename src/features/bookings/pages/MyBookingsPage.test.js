@@ -42,7 +42,7 @@ describe('MyBookingsPage', () => {
     fetchBookings.mockResolvedValue([PENDING, PAID]);
     const { wrapper } = await render();
     expect(findByText(wrapper, 'a', 'Bayar').attributes('href')).toBe('/booking/TT-PENDING/bayar');
-    expect(findByText(wrapper, 'a', 'Lihat tiket').attributes('href')).toBe('/booking/TT-PAID');
+    expect(findByText(wrapper, 'a', 'Lihat tiket & QR').attributes('href')).toBe('/booking/TT-PAID');
   });
 
   it('daftar kosong menampilkan teks bantuan', async () => {

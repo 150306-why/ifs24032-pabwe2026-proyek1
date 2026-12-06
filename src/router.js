@@ -12,6 +12,7 @@ const routes = [
   { path: '/jadwal/:id', redirect: (to) => ({ name: 'booking-new', params: { id: to.params.id } }) },
   { path: '/pesan', name: 'book', component: () => import('@/features/bookings/pages/BookTicketPage.vue') },
   { path: '/pesan/:id', name: 'booking-new', component: () => import('@/features/bookings/pages/NewBookingPage.vue') },
+  { path: '/bantuan', name: 'help', component: () => import('@/features/common/pages/HelpPage.vue') },
   { path: '/verifikasi/:code?', name: 'verify-ticket', component: () => import('@/features/tickets/pages/VerifyTicketPage.vue') },
 
   // Satu pintu masuk untuk semua peran; tujuan setelah login ditentukan oleh role (admin ke panel).

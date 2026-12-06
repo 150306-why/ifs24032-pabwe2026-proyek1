@@ -29,9 +29,10 @@ defineProps({
       <div class="mx-auto w-full max-w-md">
         <RouterLink to="/" class="mb-8 inline-block md:hidden" aria-label="Kembali ke beranda Toba Tix"><BrandMark /></RouterLink>
         <h1 class="text-3xl font-extrabold text-lake-900">{{ title }}</h1>
-        <p v-if="lead" class="mb-7 mt-2 text-slate-600">{{ lead }}</p>
+        <p v-if="lead" class="mb-7 mt-2 text-lg leading-relaxed text-slate-800">{{ lead }}</p>
         <slot />
-        <div class="mt-8 border-t border-lake-100 pt-5 text-sm text-slate-600">
+        <div class="mt-8 space-y-2 border-t border-lake-100 pt-5 text-base text-slate-800">
+          <p>Butuh bantuan? <RouterLink to="/bantuan" class="link">Hubungi petugas</RouterLink></p>
           <slot name="footer" />
         </div>
       </div>

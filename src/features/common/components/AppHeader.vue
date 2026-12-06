@@ -14,6 +14,7 @@ const PUBLIC_LINKS = [
   { to: '/jadwal', label: 'Jadwal', icon: 'calendar' },
   { to: '/pesan', label: 'Pesan tiket', icon: 'ship' },
   { to: '/verifikasi', label: 'Cek tiket', icon: 'shield' },
+  { to: '/bantuan', label: 'Bantuan', icon: 'alert' },
 ];
 const CUSTOMER_LINKS = [
   { to: '/tiket-saya', label: 'Tiket saya', icon: 'ticket' },

@@ -52,9 +52,9 @@ onMounted(loader.run);
           <div class="flex items-center gap-4">
             <span class="hidden h-12 w-12 items-center justify-center rounded-xl bg-lake-900 text-gold-300 sm:flex"><AppIcon name="ticket" :size="22" /></span>
             <div>
-              <p class="font-mono text-xs text-slate-500">{{ b.code }}</p>
+              <p class="font-mono text-sm text-slate-700">{{ b.code }}</p>
               <p class="text-lg font-bold text-lake-900">{{ b.schedule.origin }} → {{ b.schedule.destination }}</p>
-              <p class="text-sm text-slate-600">{{ formatDateTime(b.schedule.departure_at) }} · {{ b.passenger_count }} penumpang · {{ formatRupiah(b.total) }}</p>
+              <p class="text-base text-slate-700">{{ formatDateTime(b.schedule.departure_at) }} · {{ b.passenger_count }} penumpang · {{ formatRupiah(b.total) }}</p>
             </div>
           </div>
           <div class="flex items-center gap-3">
@@ -64,7 +64,7 @@ onMounted(loader.run);
               class="rounded-xl px-4 py-2 font-semibold transition"
               :class="b.status === 'pending' ? 'bg-ulos-600 text-white hover:bg-ulos-700' : 'border border-lake-200 text-lake-800 hover:border-lake-600 hover:bg-lake-50'"
             >
-              {{ b.status === 'pending' ? 'Bayar' : 'Lihat tiket' }}
+              {{ b.status === 'pending' ? 'Bayar' : b.status === 'paid' ? 'Lihat tiket & QR' : 'Lihat tiket' }}
             </RouterLink>
           </div>
         </li>

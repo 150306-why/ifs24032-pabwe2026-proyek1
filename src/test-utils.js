@@ -15,6 +15,7 @@ export function createTestRouter() {
       { path: '/jadwal', name: 'schedules', component: Stub },
       { path: '/pesan', name: 'book', component: Stub },
       { path: '/pesan/:id', name: 'booking-new', component: Stub },
+      { path: '/bantuan', name: 'help', component: Stub },
       { path: '/verifikasi/:code?', name: 'verify-ticket', component: Stub },
       { path: '/masuk', name: 'login', component: Stub },
       { path: '/profil', name: 'profile', component: Stub },

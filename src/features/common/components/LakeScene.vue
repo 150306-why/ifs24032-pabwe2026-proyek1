@@ -5,6 +5,8 @@ defineProps({
   // Posisi horizontal kapal dan matahari (koordinat viewBox 0-800); disesuaikan agar tidak terpotong.
   ferryX: { type: Number, default: 300 },
   sunX: { type: Number, default: 470 },
+  // Skala kapal: dibuat besar agar mudah dikenali sebagai kapal penyeberangan.
+  ferryScale: { type: Number, default: 1.6 },
 });
 </script>
 
@@ -33,7 +35,7 @@ defineProps({
           d="M20 410c20-8 40-8 60 0s40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0 40 8 60 0M0 450c20-8 40-8 60 0s40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0 40 8 60 0M0 490c20-8 40-8 60 0s40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0 40 8 60 0 40-8 60 0 40 8 60 0" />
       </g>
     </g>
-    <g class="ferry" :transform="`translate(${ferryX} 372)`" :style="{ '--fx': `${ferryX}px` }">
+    <g class="ferry" :transform="`translate(${ferryX} 372) scale(${ferryScale})`" :style="{ '--fx': `${ferryX}px`, '--fs': ferryScale }">
       <path d="M0 14h150l-18 26H22z" fill="#fff" />
       <path d="M8 24h134l-4 6H12z" fill="#b8271f" />
       <path d="M26 14V-4h86v18z" fill="#fff" />
@@ -52,5 +54,5 @@ defineProps({
 .wave-drift { animation: wave 14s linear infinite; }
 .ferry { animation: bob 5s ease-in-out infinite; }
 @keyframes wave { to { transform: translateX(-240px); } }
-@keyframes bob { 50% { transform: translate(var(--fx), 376px); } }
+@keyframes bob { 50% { transform: translate(var(--fx), 376px) scale(var(--fs)); } }
 </style>

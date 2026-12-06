@@ -49,6 +49,24 @@ describe('BookingDetailPage', () => {
     expect(wrapper.find('img').attributes('alt')).toBe('Kode QR tiket TK-AAA');
   });
 
+  it('booking lunas: petunjuk letak QR, kirim bukti ke email, dan info tanpa biaya admin', async () => {
+    const { wrapper } = await render(PAID);
+    const text = wrapper.text();
+    expect(text).toContain('Tiket QR Anda');
+    expect(text).toContain('Tanpa biaya admin');
+    expect(findByText(wrapper, 'button', 'Lihat kode QR')).toBeDefined();
+    const mail = findByText(wrapper, 'a', 'Kirim bukti ke email saya');
+    expect(mail.attributes('href')).toMatch(/^mailto:/);
+    expect(decodeURIComponent(mail.attributes('href'))).toContain('TT-ABC123');
+    expect(wrapper.find('#tiket-qr').exists()).toBe(true);
+  });
+
+  it('semua status menampilkan tautan bantuan ke petugas', async () => {
+    const { wrapper } = await render({ ...SAMPLE_BOOKING, status: 'pending' });
+    expect(wrapper.find('a[href="/bantuan"]').exists()).toBe(true);
+    expect(wrapper.find('#tiket-qr').exists()).toBe(false);
+  });
+
   it('menandai tiket yang sudah check-in', async () => {
     const { wrapper } = await render(PAID);
     expect(wrapper.text().match(/Sudah check-in/g)).toHaveLength(1);

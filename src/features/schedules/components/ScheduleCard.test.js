@@ -30,11 +30,13 @@ describe('ScheduleCard (informasi jadwal)', () => {
     expect(text).toContain('25 Okt');
   });
 
-  it('tanpa bookable: tidak ada tarif, sisa kursi, maupun tombol Pilih', () => {
+  it('tanpa bookable: tarif, sisa kursi, dan info biaya admin tetap tampil, tanpa tombol Pilih', () => {
     const wrapper = render();
-    const text = wrapper.text().replace(/\s/g, '');
-    expect(text).not.toContain('Rp');
-    expect(text).not.toContain('Sisa');
+    const text = wrapper.text();
+    expect(text.replace(/\s/g, '')).toContain('Rp20.000');
+    expect(text.replace(/\s/g, '')).toContain('Rp12.000');
+    expect(text).toContain('Sisa 3 kursi');
+    expect(text).toContain('Tanpa biaya admin');
     expect(wrapper.find('a').exists()).toBe(false);
   });
 });
@@ -60,6 +62,6 @@ describe('ScheduleCard (pemesanan)', () => {
   it('sisa kursi sedikit ditandai merah, banyak berwarna netral', () => {
     const seats = (n) => render({ seats_left: n }, { bookable: true }).findAll('p').find((p) => p.text().startsWith('Sisa'));
     expect(seats(5).classes()).toContain('text-ulos-700');
-    expect(seats(50).classes()).toContain('text-slate-500');
+    expect(seats(50).classes()).toContain('text-slate-700');
   });
 });
